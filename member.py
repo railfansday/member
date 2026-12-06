@@ -423,7 +423,7 @@ def inject_globals():
 
 
 # ---------------------------------------------------------------------------
-# Templates (SIMRS Flask Mode)
+# Templates (Storefront / P-Store Inspired SIMRS UI)
 # ---------------------------------------------------------------------------
 
 BASE_HEAD = """
@@ -432,54 +432,69 @@ BASE_HEAD = """
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ page_title }} — SIMRS Nusantara</title>
+  <title>{{ page_title }} — P-Care SIMRS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --primary-soft: #ccfbf1;
-      --vip: #6d28d9;
-      --vip-soft: #ede9fe;
-      --pro: #b45309;
-      --pro-soft: #fef3c7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-      --radius: 12px;
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #141e33;
+      --surface-hover: #1a2742;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --accent: #0ea5e9;
+      --accent-2: #6366f1;
+      --accent-glow: rgba(14, 165, 233, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --radius: 14px;
+      --radius-sm: 10px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.13), transparent 40%),
+        var(--bg);
       color: var(--text);
       line-height: 1.6;
+      min-height: 100vh;
     }
     a { color: inherit; }
-    .navbar {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+    code {
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.84em;
+      color: #7dd3fc;
+    }
+
+    /* Top Storefront Bar */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
+      background: rgba(7, 11, 20, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
-    .nav-inner {
-      max-width: 1160px;
+    .topbar-in {
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 13px 20px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       flex-wrap: wrap;
-      gap: 12px;
     }
     .brand {
       display: inline-flex;
@@ -487,147 +502,358 @@ BASE_HEAD = """
       gap: 10px;
       text-decoration: none;
       font-weight: 800;
-      font-size: 1.1rem;
-      color: var(--text);
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
     }
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--primary), #0284c7);
-      color: #fff;
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 6px 18px var(--accent-glow);
     }
-    .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand span.sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
     .nav-link {
       text-decoration: none;
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       padding: 7px 12px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
+      transition: all 0.16s ease;
     }
-    .nav-link:hover, .nav-link.active { background: var(--surface-alt); color: var(--text); }
-    .container { max-width: 1160px; margin: 28px auto 64px; padding: 0 20px; }
+    .nav-link:hover, .nav-link.active {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 26px auto 68px;
+      padding: 0 20px;
+    }
+
+    /* Buttons & Badges */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 9px;
-      border: 1px solid #cbd5e1;
-      background: var(--surface);
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       color: var(--text);
+      font-family: inherit;
       font-weight: 600;
       font-size: 0.88rem;
       text-decoration: none;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .btn:hover { background: var(--surface-alt); }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-vip { background: var(--vip); color: #fff; border-color: var(--vip); }
-    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-vip {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      background: var(--surface-alt);
-      color: #334155;
+      letter-spacing: 0.02em;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
-    .badge-vip { background: var(--pro-soft); color: var(--pro); }
-    .badge-vvip { background: var(--vip-soft); color: var(--vip); }
-    .badge-active { background: var(--primary-soft); color: var(--primary-hover); }
+    .badge-reguler { background: rgba(14, 165, 233, 0.14); color: #38bdf8; border-color: rgba(56, 189, 248, 0.28); }
+    .badge-vip { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
+    .badge-vvip { background: rgba(168, 85, 247, 0.16); color: #c084fc; border-color: rgba(192, 132, 252, 0.32); }
+    .badge-active { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(52, 211, 153, 0.3); }
+
+    /* Alerts */
     .alert {
       padding: 12px 16px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       margin-bottom: 18px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 500;
       border: 1px solid transparent;
     }
-    .alert-success, .alert-message { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
-    .alert-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
-    .alert-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-      color: #fff;
-      border-radius: 18px;
+    .alert-success, .alert-message { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+    .alert-warning { background: rgba(245, 158, 11, 0.12); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
+    .alert-danger { background: rgba(244, 63, 94, 0.12); color: #fda4af; border-color: rgba(244, 63, 94, 0.3); }
+
+    /* Hero Banner (Storefront Style) */
+    .store-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(125deg, rgba(14, 165, 233, 0.18), rgba(99, 102, 241, 0.14) 55%, rgba(14, 21, 37, 0.95)),
+        var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
       padding: 36px;
-      margin-bottom: 28px;
-      box-shadow: var(--shadow-md);
+      margin-bottom: 26px;
     }
-    .hero h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.25; }
-    .hero p { margin: 0 0 20px; color: #cbd5e1; max-width: 680px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .store-hero h1 {
+      margin: 10px 0 10px;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      max-width: 760px;
+    }
+    .store-hero p {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      max-width: 680px;
+      font-size: 0.96rem;
+    }
+    .hero-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .hero-pills span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Quick Category Strip */
+    .cat-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 28px;
+    }
+    .cat-chip {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .cat-chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    /* Layout & Cards */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .sec-head h2 {
+      margin: 0 0 3px;
+      font-size: 1.28rem;
+      letter-spacing: -0.015em;
+    }
+    .sec-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .card-featured { border: 2px solid var(--primary); box-shadow: var(--shadow-md); }
-    .price-tag { font-size: 1.65rem; font-weight: 800; margin: 10px 0 4px; }
-    .price-tag small { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
-    .feature-list { list-style: none; padding: 0; margin: 14px 0 20px; font-size: 0.88rem; color: var(--text-muted); }
-    .feature-list li { padding: 4px 0; display: flex; align-items: center; gap: 8px; }
-    .feature-list li::before { content: "✓"; color: var(--primary); font-weight: 800; }
+    .card:hover {
+      border-color: rgba(148, 163, 184, 0.28);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+    .card-featured {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.08), var(--surface) 45%);
+    }
+    .price-tag {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 10px 0 4px;
+      color: #38bdf8;
+    }
+    .price-tag small {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 20px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+    .feature-list li {
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feature-list li::before {
+      content: "✓";
+      color: var(--success);
+      font-weight: 800;
+    }
+
     .reader-box {
       background: var(--surface);
-      border: 1px solid #99f6e4;
-      border-left: 5px solid var(--primary);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
       border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 26px;
-      box-shadow: var(--shadow-md);
+      padding: 22px;
+      margin-bottom: 24px;
     }
+
+    /* Forms & Tables */
     .form-group { margin-bottom: 13px; }
-    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+    }
     .form-control {
       width: 100%;
       padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
       font-family: inherit;
-      background: #fff;
+      background: var(--surface-2);
+      color: var(--text);
     }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; background: var(--surface); }
-    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.87rem; }
-    th { background: var(--surface-alt); font-weight: 700; color: #334155; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); }
-    .stat-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
-    .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
-    .footer { border-top: 1px solid var(--border); padding: 22px 20px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    th {
+      background: rgba(15, 23, 42, 0.65);
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; color: #f8fafc; }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      background: rgba(7, 11, 20, 0.6);
+    }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
+  <header class="topbar">
+    <div class="topbar-in">
       <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
         <a href="{{ url_for('index') }}" class="brand">
-          <span class="brand-mark">+</span>
-          <span>SIMRS Nusantara</span>
+          <span class="brand-badge">+</span>
+          <span>P-Care SIMRS</span>
+          <span class="sub">STOREFRONT</span>
         </a>
         <nav class="nav-links">
-          <a href="{{ url_for('index') }}#kelas" class="nav-link">Kelas Layanan</a>
-          <a href="{{ url_for('index') }}#panduan" class="nav-link">Panduan Poli</a>
-          <a href="{{ url_for('index') }}#registrasi-pasien" class="nav-link">Input Pasien &amp; Medis</a>
+          <a href="{{ url_for('index') }}#kelas" class="nav-link">Paket Kelas</a>
+          <a href="{{ url_for('index') }}#panduan" class="nav-link">Katalog Panduan</a>
+          <a href="{{ url_for('index') }}#registrasi-pasien" class="nav-link">Input Pasien</a>
           {% if user %}
             <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if active_nav == 'dashboard' else '' }}">Portal Pasien</a>
             {% if user['role'] == 'admin' %}
@@ -639,7 +865,7 @@ BASE_HEAD = """
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         {% if user %}
           <span class="badge badge-{{ user['tier'] }}">{{ user['tier']|upper }}</span>
-          <span style="font-size:0.88rem; font-weight:600;">{{ user['name'] }}</span>
+          <span style="font-size:0.86rem; font-weight:600;">{{ user['name'] }}</span>
           <a href="{{ url_for('logout') }}" class="btn btn-sm">Keluar</a>
         {% else %}
           <a href="{{ url_for('auth_page', mode='login') }}" class="btn btn-sm">Masuk</a>
@@ -659,7 +885,7 @@ BASE_HEAD = """
 BASE_FOOT = """
   </main>
   <footer class="footer">
-    SIMRS Nusantara &bull; Sistem Informasi Rumah Sakit &amp; Manajemen Layanan Pasien
+    P-Care SIMRS &bull; Tampilan Katalog Gelap Bergaya Storefront &amp; Sistem Informasi Rumah Sakit
   </footer>
 </body>
 </html>
@@ -676,24 +902,41 @@ HOME_HTML = BASE_HEAD + """
           <a href="{{ url_for('index', q=q, tier=filter_tier) }}#panduan" class="btn btn-sm">Tutup Panduan</a>
         </div>
         <h2 style="margin:12px 0 10px;">{{ read_item['title'] }}</h2>
-        <div style="color:#1e293b;">{{ read_item['body']|safe }}</div>
+        <div style="color:#e2e8f0;">{{ read_item['body']|safe }}</div>
       </section>
     {% endif %}
 
-    <section class="hero">
-      <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff; margin-bottom:10px;">SISTEM INFORMASI RUMAH SAKIT (SIMRS)</span>
-      <h1>Registrasi Pasien, Layanan Poli &amp; Rekam Kunjungan Terpadu</h1>
-      <p>Kelola pendaftaran kunjungan rawat jalan, rawat inap, tindakan/resep, serta hak akses panduan layanan berdasarkan kelas perawatan.</p>
+    <section class="store-hero">
+      <span class="badge badge-active">LAYANAN RS INSTAN &amp; TERINTEGRASI</span>
+      <h1>Layanan Kelas Perawatan, Panduan Poli &amp; Input Data Pasien</h1>
+      <p>Jelajahi paket kelas perawatan, cari protokol layanan poli, dan catat data kunjungan rawat jalan, rawat inap, maupun resep/tindakan langsung ke database SQLite.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="#registrasi-pasien" class="btn" style="background:#fff; color:#0f172a; border-color:#fff;">+ Input Data Pasien</a>
-        <a href="#panduan" class="btn btn-primary">Lihat Panduan Layanan</a>
+        <a href="#registrasi-pasien" class="btn btn-primary">+ Input Data Pasien</a>
+        <a href="#kelas" class="btn">Bandingkan Kelas Layanan</a>
+        <a href="#panduan" class="btn">Jelajahi Panduan</a>
+      </div>
+      <div class="hero-pills">
+        <span>⚡ Antrean &amp; Registrasi Cepat</span>
+        <span>🏥 6 Unit Poli &amp; Rawat Inap</span>
+        <span>🗂️ Penyimpanan SQLite Lokal</span>
+        <span>🔒 Akses Panduan per Kelas</span>
       </div>
     </section>
 
+    <div class="cat-strip">
+      <a href="#kelas" class="cat-chip">Semua Kelas</a>
+      {% for poli in poli_list %}
+        <a href="{{ url_for('index', q=poli) }}#panduan" class="cat-chip">{{ poli }}</a>
+      {% endfor %}
+      <a href="#registrasi-pasien" class="cat-chip">Form Pasien ({{ pasien_records|length }})</a>
+    </div>
+
     <section id="kelas" style="margin-bottom:36px;">
-      <div style="margin-bottom:16px;">
-        <h2 style="margin:0 0 4px;">Kelas Layanan Perawatan</h2>
-        <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Tingkatan kelas layanan memengaruhi akses informasi rawat inap, tindakan, dan prioritas poli.</p>
+      <div class="sec-head">
+        <div>
+          <h2>Paket Kelas Layanan Perawatan</h2>
+          <p>Pilih kelas layanan sesuai kebutuhan rawat jalan, kamar rawat inap, dan prioritas perawatan.</p>
+        </div>
       </div>
       <div class="grid-3">
         {% for key in ['reguler', 'vip', 'vvip'] %}
@@ -702,14 +945,14 @@ HOME_HTML = BASE_HEAD + """
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span class="badge badge-{{ key }}">{{ key|upper }}</span>
-                {% if key == 'vip' %}<span class="badge badge-active">DIREKOMENDASIKAN</span>{% endif %}
+                {% if key == 'vip' %}<span class="badge badge-active">POPULER</span>{% endif %}
               </div>
-              <h3 style="margin:10px 0 2px;">{{ p['name'] }}</h3>
+              <h3 style="margin:12px 0 2px; font-size:1.12rem;">{{ p['name'] }}</h3>
               <div class="price-tag">
                 {{ rupiah(p['tariff']) }}
-                <small>{{ '/ 30 hari' if p['days'] > 0 else '/ layanan dasar' }}</small>
+                <small>{{ '/ 30 hari' if p['days'] > 0 else '/ dasar' }}</small>
               </div>
-              <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">{{ p['tagline'] }}</p>
+              <p style="margin:0; color:var(--text-muted); font-size:0.87rem;">{{ p['tagline'] }}</p>
               <ul class="feature-list">
                 {% for feat in p['benefits'] %}
                   <li>{{ feat }}</li>
@@ -718,11 +961,11 @@ HOME_HTML = BASE_HEAD + """
             </div>
             {% if user %}
               <a href="{{ url_for('dashboard') }}" class="btn {{ 'btn-vip' if key == 'vvip' else ('btn-primary' if key == 'vip' else '') }}">
-                {{ 'Kelas Aktif' if user['tier'] == key else 'Atur di Portal' }}
+                {{ 'Kelas Aktif' if user['tier'] == key else 'Kelola di Portal' }}
               </a>
             {% else %}
               <a href="{{ url_for('auth_page', mode='register', tier=key) }}" class="btn {{ 'btn-vip' if key == 'vvip' else ('btn-primary' if key == 'vip' else '') }}">
-                Daftar {{ p['name'] }}
+                Pilih {{ p['name'] }}
               </a>
             {% endif %}
           </div>
@@ -731,10 +974,10 @@ HOME_HTML = BASE_HEAD + """
     </section>
 
     <section id="panduan" style="margin-bottom:36px;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:16px;">
+      <div class="sec-head">
         <div>
-          <h2 style="margin:0 0 4px;">Panduan Poli &amp; Protokol Layanan</h2>
-          <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Menampilkan {{ contents|length }} dokumen panduan layanan.</p>
+          <h2>Katalog Panduan Poli &amp; Layanan</h2>
+          <p>Menampilkan {{ contents|length }} dokumen panduan layanan.</p>
         </div>
         <form method="get" action="{{ url_for('index') }}#panduan" style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" name="q" value="{{ q }}" placeholder="Cari poli atau panduan..." class="form-control" style="width:210px;" />
@@ -761,14 +1004,14 @@ HOME_HTML = BASE_HEAD + """
                   <span class="badge badge-{{ item['min_tier'] }}">{{ item['min_tier']|upper }}</span>
                   <span style="font-size:0.8rem; color:var(--text-muted);">{{ item['category'] }}</span>
                 </div>
-                <h3 style="margin:12px 0 8px; font-size:1.06rem;">{{ item['title'] }}</h3>
-                <p style="margin:0; color:var(--text-muted); font-size:0.89rem;">{{ item['summary'] }}</p>
+                <h3 style="margin:12px 0 8px; font-size:1.05rem;">{{ item['title'] }}</h3>
+                <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">{{ item['summary'] }}</p>
               </div>
               <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 {% if unlocked %}
                   <a class="btn btn-primary btn-sm" href="{{ url_for('index', read=item['id'], q=q, tier=filter_tier) }}#panduan">Buka Panduan</a>
                 {% else %}
-                  <a class="btn btn-sm" href="{{ url_for('dashboard') if user else url_for('auth_page', mode='login') }}">Terkunci &bull; Kelas {{ item['min_tier']|upper }}</a>
+                  <a class="btn btn-sm" href="{{ url_for('dashboard') if user else url_for('auth_page', mode='login') }}">Kelas {{ item['min_tier']|upper }}</a>
                 {% endif %}
                 <span style="font-size:0.78rem; color:var(--text-muted);">{{ fmt_date(item['created_at']).split(',')[0] }}</span>
               </div>
@@ -787,7 +1030,7 @@ HOME_HTML = BASE_HEAD + """
         <div class="card">
           <div>
             <h2 style="margin:0 0 6px;">Form Input Data Pasien &amp; Layanan</h2>
-            <p style="margin:0 0 16px; color:var(--text-muted); font-size:0.88rem;">
+            <p style="margin:0 0 16px; color:var(--text-muted); font-size:0.87rem;">
               Simpan data kunjungan, rawat inap, atau tindakan/resep langsung ke tabel <code>pasien_records</code> di database SQLite.
             </p>
             <form method="post" action="{{ url_for('submit_pasien_record') }}">
@@ -851,7 +1094,7 @@ HOME_HTML = BASE_HEAD + """
         <div class="card">
           <div>
             <h2 style="margin:0 0 6px;">Rekam Data Pasien ({{ pasien_records|length }})</h2>
-            <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.88rem;">Data tersimpan di tabel <code>pasien_records</code>.</p>
+            <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.87rem;">Data tersimpan di tabel <code>pasien_records</code>.</p>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -876,7 +1119,7 @@ HOME_HTML = BASE_HEAD + """
                           <span class="badge badge-{{ rec['kelas_layanan'] }}">{{ rec['kelas_layanan']|upper }}</span>
                         </td>
                         <td>
-                          <small>{{ rec['keluhan_catatan'] }}</small><br />
+                          <small style="color:#cbd5e1;">{{ rec['keluhan_catatan'] }}</small><br />
                           <span class="badge badge-active">{{ rec['status_layanan'] }}</span>
                         </td>
                         <td>
@@ -935,10 +1178,10 @@ AUTH_HTML = BASE_HEAD + """
             </div>
           {% endif %}
           <button class="btn btn-primary" style="width:100%; margin-top:4px;" type="submit">
-            {{ 'Daftar Akun Pasien' if mode == 'register' else 'Masuk ke SIMRS' }}
+            {{ 'Daftar Akun Pasien' if mode == 'register' else 'Masuk ke P-Care SIMRS' }}
           </button>
         </form>
-        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:0.83rem; color:var(--text-muted);">
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--text-muted);">
           <strong>Akun Demo:</strong> Admin: <code>admin@demo.id</code> &bull; VIP: <code>vip@demo.id</code> &bull; Reguler: <code>reguler@demo.id</code> (sandi: <code>123456</code>)
         </div>
       </div>
@@ -948,7 +1191,7 @@ AUTH_HTML = BASE_HEAD + """
 DASHBOARD_HTML = BASE_HEAD + """
     <div style="margin-bottom:20px;">
       <h1 style="margin:0 0 4px; font-size:1.55rem;">Portal Pasien</h1>
-      <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Kelola kelas layanan perawatan, profil pasien, dan riwayat administrasi.</p>
+      <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Kelola kelas layanan perawatan, profil pasien, dan riwayat administrasi.</p>
     </div>
     <div class="grid-3" style="margin-bottom:24px;">
       <div class="stat-card"><div class="stat-label">Kelas Layanan Aktif</div><div class="stat-val">{{ user['tier']|upper }}</div></div>
@@ -1009,7 +1252,7 @@ DASHBOARD_HTML = BASE_HEAD + """
 ADMIN_HTML = BASE_HEAD + """
     <div style="margin-bottom:20px;">
       <h1 style="margin:0 0 4px; font-size:1.55rem;">Panel Petugas / Admin SIMRS</h1>
-      <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Ringkasan akun pasien, kelas perawatan, dan publikasi panduan poli.</p>
+      <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Ringkasan akun pasien, kelas perawatan, dan publikasi panduan poli.</p>
     </div>
     <div class="grid-3" style="margin-bottom:24px;">
       <div class="stat-card"><div class="stat-label">Total Akun Pasien</div><div class="stat-val">{{ stats['total_users'] }}</div></div>
@@ -1477,8 +1720,8 @@ def build_static_site() -> None:
 
     def wrap_page(title, active, content, extra_js=""):
         nav = [
-            ("./index.html", "home", "Beranda SIMRS"),
-            ("./materi.html", "materi", "Panduan Poli"),
+            ("./index.html", "home", "Beranda"),
+            ("./materi.html", "materi", "Katalog Panduan"),
             ("./member.html", "member", "Daftar Pasien"),
         ]
         nav_html = "".join(
@@ -1490,39 +1733,40 @@ def build_static_site() -> None:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{esc(title)} — SIMRS Nusantara</title>
+  <title>{esc(title)} — P-Care SIMRS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {{ box-sizing: border-box; }}
-    body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; }}
-    .nav {{ background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 40; }}
-    .nav-in {{ max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }}
-    .brand {{ font-weight: 800; font-size: 1.1rem; text-decoration: none; color: #0f766e; }}
-    .nav-link {{ text-decoration: none; color: #475569; font-weight: 600; font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; }}
-    .nav-link.active, .nav-link:hover {{ background: #f1f5f9; color: #0f172a; }}
-    .wrap {{ max-width: 1120px; margin: 28px auto 60px; padding: 0 20px; }}
-    .hero {{ background: linear-gradient(135deg, #0f172a, #0f766e); color: #fff; border-radius: 16px; padding: 34px; margin-bottom: 26px; }}
-    .grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }}
-    .card {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }}
-    .badge {{ display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #f1f5f9; color: #334155; }}
-    .badge-vip {{ background: #fef3c7; color: #b45309; }}
-    .badge-vvip {{ background: #ede9fe; color: #6d28d9; }}
-    .btn {{ display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 600; font-size: 0.88rem; text-decoration: none; cursor: pointer; }}
-    .btn-primary {{ background: #0f766e; color: #fff; border-color: #0f766e; }}
-    .toolbar {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
-    .modal-bg {{ position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }}
+    body {{ margin: 0; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #070b14; color: #f1f5f9; line-height: 1.6; }}
+    .nav {{ background: rgba(7,11,20,.88); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(148,163,184,.14); position: sticky; top: 0; z-index: 40; }}
+    .nav-in {{ max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }}
+    .brand {{ font-weight: 800; font-size: 1.1rem; text-decoration: none; color: #38bdf8; }}
+    .nav-link {{ text-decoration: none; color: #94a3b8; font-weight: 600; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; }}
+    .nav-link.active, .nav-link:hover {{ background: #141e33; color: #f8fafc; }}
+    .wrap {{ max-width: 1180px; margin: 28px auto 60px; padding: 0 20px; }}
+    .hero {{ background: linear-gradient(125deg, rgba(14,165,233,.2), rgba(99,102,241,.15) 60%, #0e1525); border: 1px solid rgba(56,189,248,.32); border-radius: 18px; padding: 34px; margin-bottom: 26px; }}
+    .grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 18px; }}
+    .card {{ background: #0e1525; border: 1px solid rgba(148,163,184,.14); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }}
+    .badge {{ display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(148,163,184,.14); color: #cbd5e1; }}
+    .badge-vip {{ background: rgba(245,158,11,.15); color: #fbbf24; }}
+    .badge-vvip {{ background: rgba(168,85,247,.16); color: #c084fc; }}
+    .btn {{ display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(148,163,184,.18); background: #141e33; color: #f8fafc; font-weight: 600; font-size: 0.86rem; text-decoration: none; cursor: pointer; }}
+    .btn-primary {{ background: linear-gradient(135deg, #0ea5e9, #0284c7); border-color: transparent; color: #fff; }}
+    .toolbar {{ background: #0e1525; border: 1px solid rgba(148,163,184,.14); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
+    .modal-bg {{ position: fixed; inset: 0; background: rgba(2,6,23,.75); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }}
     .modal-bg.open {{ display: flex; }}
-    .modal-box {{ background: #fff; max-width: 640px; width: 100%; border-radius: 14px; padding: 24px; max-height: 85vh; overflow-y: auto; }}
-    .table-wrap {{ overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }}
+    .modal-box {{ background: #0e1525; border: 1px solid rgba(56,189,248,.3); max-width: 640px; width: 100%; border-radius: 16px; padding: 24px; max-height: 85vh; overflow-y: auto; }}
+    .table-wrap {{ overflow-x: auto; background: #0e1525; border: 1px solid rgba(148,163,184,.14); border-radius: 14px; }}
     table {{ width: 100%; border-collapse: collapse; min-width: 600px; }}
-    th, td {{ padding: 12px 14px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.9rem; }}
-    th {{ background: #f8fafc; }}
-    input, select, textarea {{ width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; }}
+    th, td {{ padding: 12px 14px; border-bottom: 1px solid rgba(148,163,184,.12); text-align: left; font-size: 0.88rem; }}
+    th {{ background: #141e33; }}
+    input, select, textarea {{ width: 100%; padding: 8px 10px; border: 1px solid rgba(148,163,184,.18); border-radius: 10px; font-family: inherit; background: #141e33; color: #f8fafc; }}
   </style>
 </head>
 <body>
   <header class="nav">
     <div class="nav-in">
-      <a href="./index.html" class="brand">+ SIMRS Nusantara</a>
+      <a href="./index.html" class="brand">+ P-Care SIMRS</a>
       <nav>{nav_html}</nav>
     </div>
   </header>
@@ -1554,11 +1798,11 @@ def build_static_site() -> None:
 
     home_html = f"""
     <section class="hero">
-      <h1 style="margin:0 0 8px;">Sistem Informasi Rumah Sakit (SIMRS)</h1>
-      <p style="margin:0 0 18px; color:#cbd5e1;">Data awal berasal dari tabel <code>pasien_records</code> di SQLite; Anda juga dapat menginput data kunjungan/rawat inap di browser dan mengekspor JSON.</p>
+      <h1 style="margin:0 0 8px;">P-Care SIMRS Storefront</h1>
+      <p style="margin:0 0 18px; color:#cbd5e1;">Data awal berasal dari tabel <code>pasien_records</code> di SQLite; input kunjungan/rawat inap baru tersimpan di browser dan dapat diekspor ke JSON.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="#form-pasien" class="btn" style="background:#fff; color:#0f172a;">+ Form Input Pasien</a>
-        <a href="./materi.html" class="btn btn-primary">Panduan Poli</a>
+        <a href="#form-pasien" class="btn btn-primary">+ Form Input Pasien</a>
+        <a href="./materi.html" class="btn">Katalog Panduan</a>
       </div>
     </section>
 
@@ -1626,7 +1870,7 @@ def build_static_site() -> None:
         const rows = allRecs();
         const wrap = document.getElementById("pasienList");
         if (!rows.length) {{
-          wrap.innerHTML = '<div class="card"><p style="margin:0;color:#475569;">Belum ada data pasien pada tabel <code>pasien_records</code>.</p></div>';
+          wrap.innerHTML = '<div class="card"><p style="margin:0;color:#94a3b8;">Belum ada data pasien pada tabel <code>pasien_records</code>.</p></div>';
           return;
         }}
         wrap.innerHTML = rows.map((r, idx) => {{
@@ -1636,13 +1880,13 @@ def build_static_site() -> None:
               <div>
                 <span class="badge">${{escJs((r.entry_type || "kunjungan").replace("_", " ").toUpperCase())}}</span>
                 <span class="badge badge-${{escJs(r.kelas_layanan || "reguler")}}" style="margin-left:4px;">${{escJs((r.kelas_layanan || "reguler").toUpperCase())}}</span>
-                <div style="font-size:.78rem;color:#64748b;margin-top:8px;">${{escJs(r.no_rm || "-")}} &bull; ${{escJs(r.poli_unit || "Poli Umum")}}</div>
+                <div style="font-size:.78rem;color:#94a3b8;margin-top:8px;">${{escJs(r.no_rm || "-")}} &bull; ${{escJs(r.poli_unit || "Poli Umum")}}</div>
                 <h3 style="margin:4px 0 6px;">${{escJs(r.nama_pasien)}}</h3>
-                <p style="margin:0 0 8px;color:#334155;font-size:.89rem;">${{escJs(r.keluhan_catatan)}}</p>
+                <p style="margin:0 0 8px;color:#cbd5e1;font-size:.88rem;">${{escJs(r.keluhan_catatan)}}</p>
                 <span class="badge">${{escJs(r.status_layanan || "Menunggu")}}</span>
               </div>
               <div style="margin-top:14px;">
-                ${{isLocal ? `<button type="button" class="btn" onclick="hapusLocal(${{idx}})">Hapus Lokal</button>` : '<small style="color:#64748b;">Dari database SQLite</small>'}}
+                ${{isLocal ? `<button type="button" class="btn" onclick="hapusLocal(${{idx}})">Hapus Lokal</button>` : '<small style="color:#94a3b8;">Dari database SQLite</small>'}}
               </div>
             </div>
           `;
@@ -1692,7 +1936,7 @@ def build_static_site() -> None:
     </script>
     """
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(wrap_page("Beranda SIMRS", "home", home_html, home_js))
+        f.write(wrap_page("Beranda", "home", home_html, home_js))
 
     cards, items = [], []
     for r in contents:
@@ -1702,9 +1946,9 @@ def build_static_site() -> None:
         <div class="card m-card" data-rank="{rk}" data-tier="{esc(t)}" data-q="{esc((r['title'] + ' ' + r['category'] + ' ' + r['summary']).lower())}">
           <div>
             <span class="badge badge-{esc(t)}">{esc(t.upper())}</span>
-            <span style="font-size:.8rem; color:#64748b; margin-left:6px;">{esc(r['category'])}</span>
+            <span style="font-size:.8rem; color:#94a3b8; margin-left:6px;">{esc(r['category'])}</span>
             <h3 style="margin:10px 0 6px;">{esc(r['title'])}</h3>
-            <p style="margin:0; color:#475569; font-size:.9rem;">{esc(r['summary'])}</p>
+            <p style="margin:0; color:#94a3b8; font-size:.89rem;">{esc(r['summary'])}</p>
           </div>
           <div style="margin-top:16px;"><button type="button" class="btn btn-primary" onclick="buka({int(r['id'])})">Buka Panduan</button></div>
         </div>
@@ -1713,9 +1957,9 @@ def build_static_site() -> None:
 
     materi_html = f"""
     <div class="toolbar">
-      <h2 style="margin:0;">Panduan Poli &amp; Layanan</h2>
+      <h2 style="margin:0;">Katalog Panduan Poli</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <label style="font-size:.88rem; font-weight:600;">Simulasi Kelas:
+        <label style="font-size:.86rem; font-weight:600; color:#cbd5e1;">Simulasi Kelas:
           <select id="tierSel" onchange="setTier()" style="width:auto; display:inline-block;">
             <option value="reguler">Reguler</option>
             <option value="vip">VIP</option>
@@ -1773,7 +2017,7 @@ def build_static_site() -> None:
     </script>
     """
     with open(os.path.join(DIST_DIR, "materi.html"), "w", encoding="utf-8") as f:
-        f.write(wrap_page("Panduan Poli", "materi", materi_html, materi_js))
+        f.write(wrap_page("Katalog Panduan", "materi", materi_html, materi_js))
 
     rows = "".join(
         f"<tr><td><strong>{esc(m['name'])}</strong></td><td>{esc(m['email'])}</td>"
@@ -1793,7 +2037,7 @@ def build_static_site() -> None:
     with open(os.path.join(DIST_DIR, "member.html"), "w", encoding="utf-8") as f:
         f.write(wrap_page("Daftar Pasien", "member", member_html))
 
-    print("SIMRS static site berhasil dibuat di:", DIST_DIR)
+    print("P-Care SIMRS static site berhasil dibuat di:", DIST_DIR)
 
 
 if __name__ == "__main__":
