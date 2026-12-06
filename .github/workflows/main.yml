@@ -1,4 +1,4 @@
-name: Build & Deploy Static Membership to GitHub Pages
+name: Build & Deploy GitHub Pages
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Python
@@ -27,140 +27,13 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate Static HTML (dist/)
-        run: |
-          python - << 'EOF'
-          import html, json, os, sqlite3
-          from datetime import datetime, timedelta
+      - name: Install Flask & Werkzeug
+        run: pip install flask werkzeug
 
-          DB_PATH = "membership.db"
-          DIST_DIR = "dist"
-          TIER_RANK = {"free": 1, "pro": 2, "vip": 3}
+      - name: Build Static Pages from member.py
+        run: python member.py --build-static
 
-          os.makedirs(DIST_DIR, exist_ok=True)
-          conn = sqlite3.connect(DB_PATH)
-          conn.row_factory = sqlite3.Row
-
-          # Buat tabel jika belum ada agar workflow tidak gagal di repo baru
-          conn.executescript("""
-          CREATE TABLE IF NOT EXISTS users (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              name TEXT NOT NULL,
-              email TEXT NOT NULL UNIQUE,
-              role TEXT NOT NULL DEFAULT 'member',
-              tier TEXT NOT NULL DEFAULT 'free',
-              expires_at TEXT DEFAULT NULL,
-              is_active INTEGER NOT NULL DEFAULT 1,
-              created_at TEXT NOT NULL
-          );
-          CREATE TABLE IF NOT EXISTS contents (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              title TEXT NOT NULL,
-              category TEXT NOT NULL DEFAULT 'Panduan',
-              min_tier TEXT NOT NULL DEFAULT 'free',
-              summary TEXT NOT NULL,
-              body TEXT NOT NULL,
-              created_at TEXT NOT NULL
-          );
-          """)
-
-          if conn.execute("SELECT COUNT(*) FROM contents").fetchone()[0] == 0:
-              now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-              conn.execute(
-                  "INSERT INTO contents (title, category, min_tier, summary, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                  ("Contoh Materi Member", "Panduan", "free", "Ringkasan materi awal.", "<p>Isi materi awal.</p>", now),
-              )
-              conn.commit()
-
-          contents = conn.execute("SELECT * FROM contents ORDER BY id DESC").fetchall()
-          conn.close()
-
-          items = [
-              {
-                  "id": int(r["id"]),
-                  "title": r["title"],
-                  "category": r["category"],
-                  "min_tier": r["min_tier"],
-                  "rank": TIER_RANK.get(r["min_tier"], 1),
-                  "summary": r["summary"],
-                  "body": r["body"],
-              }
-              for r in contents
-          ]
-
-          cards = []
-          for it in items:
-              cards.append(f"""
-              <div class="card m-card" data-rank="{it['rank']}" data-tier="{html.escape(it['min_tier'])}">
-                <span class="badge">{html.escape(it['min_tier'].upper())}</span>
-                <h3>{html.escape(it['title'])}</h3>
-                <p>{html.escape(it['summary'])}</p>
-                <button class="btn" onclick="buka({it['id']})">Baca Materi</button>
-              </div>
-              """)
-
-          page_html = f"""<!DOCTYPE html>
-          <html lang="id">
-          <head>
-            <meta charset="UTF-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Membership Static Catalog</title>
-            <style>
-              body {{ font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px; }}
-              .wrap {{ max-width: 1000px; margin: 0 auto; }}
-              .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }}
-              .card {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }}
-              .badge {{ display: inline-block; padding: 3px 8px; border-radius: 999px; background: #ccfbf1; color: #115e59; font-size: 12px; font-weight: 700; }}
-              .btn {{ padding: 8px 12px; border-radius: 8px; border: none; background: #0f766e; color: #fff; font-weight: 600; cursor: pointer; }}
-              .btn:disabled {{ background: #cbd5e1; color: #475569; cursor: not-allowed; }}
-            </style>
-          </head>
-          <body>
-            <div class="wrap">
-              <h1>Katalog Member</h1>
-              <label>Simulasi Paket:
-                <select id="tierSel" onchange="setTier()">
-                  <option value="free">Free</option>
-                  <option value="pro">Pro</option>
-                  <option value="vip">VIP</option>
-                </select>
-              </label>
-              <div class="grid">{"".join(cards)}</div>
-              <div id="reader" style="margin-top:24px; background:#fff; padding:20px; border-radius:12px; display:none;"></div>
-            </div>
-            <script>
-              const DATA = {json.dumps(items, ensure_ascii=False)};
-              const RANK = {{ free: 1, pro: 2, vip: 3 }};
-              function getTier() {{ return localStorage.getItem("m_tier") || "free"; }}
-              function setTier() {{ localStorage.setItem("m_tier", document.getElementById("tierSel").value); sync(); }}
-              function sync() {{
-                const r = RANK[getTier()] || 1;
-                document.querySelectorAll(".m-card").forEach(el => {{
-                  const req = parseInt(el.dataset.rank, 10);
-                  const btn = el.querySelector("button");
-                  btn.disabled = r < req;
-                  btn.textContent = r >= req ? "Baca Materi" : "Terkunci (" + el.dataset.tier.toUpperCase() + ")";
-                }});
-              }}
-              function buka(id) {{
-                const item = DATA.find(x => x.id === id);
-                if (!item || (RANK[getTier()] || 1) < item.rank) return;
-                const box = document.getElementById("reader");
-                box.style.display = "block";
-                box.innerHTML = "<h2>" + item.title + "</h2>" + item.body;
-              }}
-              document.getElementById("tierSel").value = getTier();
-              sync();
-            </script>
-          </body>
-          </html>
-          """
-
-          with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
-              f.write(page_html)
-          EOF
-
-      - name: Upload Artifact for Pages
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/
