@@ -25,6 +25,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install dependencies
+        run: pip install flask werkzeug
+
       - name: Build static site into dist/
         run: python member_bundle.py --build-static
 
