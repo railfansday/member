@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Panduan — P-Care SIMRS Editorial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f5f7; color: #1e293b; line-height: 1.65; }
+    h1, h2, h3 { font-family: "Merriweather", Georgia, serif; color: #0f172a; }
+    .nav { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 40; }
+    .nav-in { max-width: 1180px; margin: 0 auto; padding: 13px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-family: "Merriweather", Georgia, serif; font-weight: 900; font-size: 1.15rem; text-decoration: none; color: #15803d; }
+    .nav-link { text-decoration: none; color: #334155; font-weight: 700; font-size: 0.85rem; padding: 6px 12px; border-radius: 4px; }
+    .nav-link.active, .nav-link:hover { background: #dcfce7; color: #166534; }
+    .wrap { max-width: 1180px; margin: 24px auto 56px; padding: 0 20px; }
+    .hero { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #15803d; border-radius: 4px; padding: 26px; margin-bottom: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .badge-vip { background: #fef3c7; color: #92400e; }
+    .badge-vvip { background: #f3e8ff; color: #6b21a8; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-weight: 600; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
+    .btn-primary { background: #15803d; border-color: #15803d; color: #fff; }
+    .toolbar { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; max-width: 640px; width: 100%; border-radius: 4px; padding: 24px; max-height: 85vh; overflow-y: auto; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.88rem; }
+    th { background: #f8fafc; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-family: inherit; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a href="./index.html" class="brand">P-CARE SIMRS</a>
+      <nav><a href="./index.html" class="nav-link ">Beranda</a><a href="./materi.html" class="nav-link active">Katalog Panduan</a><a href="./member.html" class="nav-link ">Daftar Pasien</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <h2 style="margin:0;">Katalog Panduan Poli</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label style="font-size:.86rem; font-weight:600;">Simulasi Kelas:
+          <select id="tierSel" onchange="setTier()" style="width:auto; display:inline-block;">
+            <option value="reguler">Reguler</option>
+            <option value="vip">VIP</option>
+            <option value="vvip">VVIP</option>
+          </select>
+        </label>
+        <input type="text" id="qIn" oninput="filterQ()" placeholder="Cari panduan..." style="width:200px;" />
+      </div>
+    </div>
+    <div class="grid-3">
+        <div class="card m-card" data-rank="3" data-tier="vvip" data-q="layanan suite vvip, pendampingan keluarga &amp; homecare igd &amp; rawat inap protap pelayanan prioritas vvip, ruang pendamping, dan tindak lanjut perawatan rumah.">
+          <div>
+            <span class="badge badge-vvip">VVIP</span>
+            <span style="font-size:.8rem; color:#64748b; margin-left:6px;">IGD &amp; Rawat Inap</span>
+            <h3 style="margin:8px 0 6px;">Layanan Suite VVIP, Pendampingan Keluarga &amp; Homecare</h3>
+            <p style="margin:0; color:#475569; font-size:.89rem;">Protap pelayanan prioritas VVIP, ruang pendamping, dan tindak lanjut perawatan rumah.</p>
+          </div>
+          <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="buka(5)">Buka Panduan</button></div>
+        </div>
+        
+        <div class="card m-card" data-rank="3" data-tier="vvip" data-q="manajemen rekam medis, rujukan &amp; riwayat tindakan poli jantung struktur pencatatan diagnosis, resep tindakan, dan alur rujukan internal antar-unit.">
+          <div>
+            <span class="badge badge-vvip">VVIP</span>
+            <span style="font-size:.8rem; color:#64748b; margin-left:6px;">Poli Jantung</span>
+            <h3 style="margin:8px 0 6px;">Manajemen Rekam Medis, Rujukan &amp; Riwayat Tindakan</h3>
+            <p style="margin:0; color:#475569; font-size:.89rem;">Struktur pencatatan diagnosis, resep tindakan, dan alur rujukan internal antar-unit.</p>
+          </div>
+          <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="buka(4)">Buka Panduan</button></div>
+        </div>
+        
+        <div class="card m-card" data-rank="3" data-tier="vvip" data-q="prosedur rawat inap kelas vip &amp; koordinasi dokter spesialis igd &amp; rawat inap tata laksana administrasi kamar vip, visite dokter spesialis, dan pemantauan harian.">
+          <div>
+            <span class="badge badge-vvip">VVIP</span>
+            <span style="font-size:.8rem; color:#64748b; margin-left:6px;">IGD &amp; Rawat Inap</span>
+            <h3 style="margin:8px 0 6px;">Prosedur Rawat Inap Kelas VIP &amp; Koordinasi Dokter Spesialis</h3>
+            <p style="margin:0; color:#475569; font-size:.89rem;">Tata laksana administrasi kamar VIP, visite dokter spesialis, dan pemantauan harian.</p>
+          </div>
+          <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="buka(3)">Buka Panduan</button></div>
+        </div>
+        
+        <div class="card m-card" data-rank="1" data-tier="reguler" data-q="edukasi jadwal kontrol &amp; persiapan pemeriksaan lab poli penyakit dalam informasi persiapan puasa laboratorium dan kepatuhan jadwal kontrol berkala.">
+          <div>
+            <span class="badge badge-reguler">REGULER</span>
+            <span style="font-size:.8rem; color:#64748b; margin-left:6px;">Poli Penyakit Dalam</span>
+            <h3 style="margin:8px 0 6px;">Edukasi Jadwal Kontrol &amp; Persiapan Pemeriksaan Lab</h3>
+            <p style="margin:0; color:#475569; font-size:.89rem;">Informasi persiapan puasa laboratorium dan kepatuhan jadwal kontrol berkala.</p>
+          </div>
+          <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="buka(2)">Buka Panduan</button></div>
+        </div>
+        
+        <div class="card m-card" data-rank="1" data-tier="reguler" data-q="alur pendaftaran rawat jalan &amp; pemeriksaan awal poli umum panduan registrasi pasien baru, pengambilan nomor antrean, dan skrining tanda vital.">
+          <div>
+            <span class="badge badge-reguler">REGULER</span>
+            <span style="font-size:.8rem; color:#64748b; margin-left:6px;">Poli Umum</span>
+            <h3 style="margin:8px 0 6px;">Alur Pendaftaran Rawat Jalan &amp; Pemeriksaan Awal</h3>
+            <p style="margin:0; color:#475569; font-size:.89rem;">Panduan registrasi pasien baru, pengambilan nomor antrean, dan skrining tanda vital.</p>
+          </div>
+          <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="buka(1)">Buka Panduan</button></div>
+        </div>
+        </div>
+    <div class="modal-bg" id="mBg" onclick="tutup()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span id="mTier" class="badge">KELAS</span>
+          <button type="button" class="btn" onclick="tutup()">Tutup</button>
+        </div>
+        <h2 id="mTitle" style="margin:0 0 12px;"></h2>
+        <div id="mBody"></div>
+      </div>
+    </div>
+    </main>
+  
+    <script>
+      const DATA = [{"id": 5, "title": "Layanan Suite VVIP, Pendampingan Keluarga & Homecare", "min_tier": "vvip", "rank": 3, "body": "<p><strong>Layanan VVIP:</strong> Menyediakan suite perawatan eksklusif, pendampingan layanan prioritas, serta rencana pemulihan pasca-rawat.</p>"}, {"id": 4, "title": "Manajemen Rekam Medis, Rujukan & Riwayat Tindakan", "min_tier": "vvip", "rank": 3, "body": "<p><strong>Layanan VIP:</strong> Setiap catatan klinis terhubung dengan nomor rekam medis (No. RM) agar riwayat terapi mudah ditelusuri.</p>"}, {"id": 3, "title": "Prosedur Rawat Inap Kelas VIP & Koordinasi Dokter Spesialis", "min_tier": "vvip", "rank": 3, "body": "<p><strong>Layanan VIP:</strong> Mencakup fasilitas kamar rawat inap VIP, koordinasi visite spesialis terjadwal, serta ringkasan rekam medis harian.</p>"}, {"id": 2, "title": "Edukasi Jadwal Kontrol & Persiapan Pemeriksaan Lab", "min_tier": "reguler", "rank": 1, "body": "<p>Pastikan pasien mengikuti instruksi puasa 8–10 jam bila menjalani pemeriksaan gula darah puasa atau profil lipid sebelum kunjungan.</p>"}, {"id": 1, "title": "Alur Pendaftaran Rawat Jalan & Pemeriksaan Awal", "min_tier": "reguler", "rank": 1, "body": "<p>Pasien melakukan registrasi di loket atau portal, dilanjutkan pengukuran tekanan darah, suhu tubuh, dan keluhan utama sebelum pemeriksaan dokter.</p>"}];
+      const RANK = { reguler: 1, vip: 2, vvip: 3 };
+      function getTier() { const v = localStorage.getItem("simrs_kelas"); return RANK[v] ? v : "reguler"; }
+      function setTier() { localStorage.setItem("simrs_kelas", document.getElementById("tierSel").value); sync(); }
+      function sync() {
+        const r = RANK[getTier()] || 1;
+        document.querySelectorAll(".m-card").forEach(el => {
+          const req = parseInt(el.dataset.rank || "1", 10);
+          const btn = el.querySelector("button");
+          btn.disabled = r < req;
+          btn.className = r >= req ? "btn btn-primary" : "btn";
+          btn.textContent = r >= req ? "Buka Panduan" : "Kelas " + (el.dataset.tier || "reguler").toUpperCase();
+        });
+      }
+      function filterQ() {
+        const q = (document.getElementById("qIn").value || "").trim().toLowerCase();
+        document.querySelectorAll(".m-card").forEach(el => {
+          el.style.display = (!q || (el.dataset.q || "").includes(q)) ? "flex" : "none";
+        });
+      }
+      function buka(id) {
+        const it = DATA.find(x => x.id === id);
+        if (!it || (RANK[getTier()] || 1) < it.rank) return;
+        document.getElementById("mTier").textContent = it.min_tier.toUpperCase();
+        document.getElementById("mTitle").textContent = it.title;
+        document.getElementById("mBody").innerHTML = it.body;
+        document.getElementById("mBg").classList.add("open");
+      }
+      function tutup() { document.getElementById("mBg").classList.remove("open"); }
+      document.getElementById("tierSel").value = getTier();
+      sync();
+    </script>
+    
+</body>
+</html>

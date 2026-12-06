@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda — P-Care SIMRS Editorial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f5f7; color: #1e293b; line-height: 1.65; }
+    h1, h2, h3 { font-family: "Merriweather", Georgia, serif; color: #0f172a; }
+    .nav { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 40; }
+    .nav-in { max-width: 1180px; margin: 0 auto; padding: 13px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-family: "Merriweather", Georgia, serif; font-weight: 900; font-size: 1.15rem; text-decoration: none; color: #15803d; }
+    .nav-link { text-decoration: none; color: #334155; font-weight: 700; font-size: 0.85rem; padding: 6px 12px; border-radius: 4px; }
+    .nav-link.active, .nav-link:hover { background: #dcfce7; color: #166534; }
+    .wrap { max-width: 1180px; margin: 24px auto 56px; padding: 0 20px; }
+    .hero { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #15803d; border-radius: 4px; padding: 26px; margin-bottom: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .badge-vip { background: #fef3c7; color: #92400e; }
+    .badge-vvip { background: #f3e8ff; color: #6b21a8; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-weight: 600; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
+    .btn-primary { background: #15803d; border-color: #15803d; color: #fff; }
+    .toolbar { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; max-width: 640px; width: 100%; border-radius: 4px; padding: 24px; max-height: 85vh; overflow-y: auto; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.88rem; }
+    th { background: #f8fafc; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-family: inherit; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a href="./index.html" class="brand">P-CARE SIMRS</a>
+      <nav><a href="./index.html" class="nav-link active">Beranda</a><a href="./materi.html" class="nav-link ">Katalog Panduan</a><a href="./member.html" class="nav-link ">Daftar Pasien</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <h1 style="margin:0 0 8px;">P-Care SIMRS Editorial</h1>
+      <p style="margin:0 0 16px; color:#475569;">Data awal berasal dari tabel <code>pasien_records</code> di SQLite; input kunjungan/rawat inap baru tersimpan di browser dan dapat diekspor ke JSON.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="#form-pasien" class="btn btn-primary">+ Form Input Pasien</a>
+        <a href="./materi.html" class="btn">Katalog Panduan</a>
+      </div>
+    </section>
+
+    <section id="form-pasien" class="card" style="margin-bottom:22px;">
+      <h2 style="margin:0 0 12px;">Form Input Data Pasien &amp; Kunjungan</h2>
+      <form id="simrsForm" onsubmit="tambahPasien(event)" style="display:grid; gap:12px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px;">
+          <select id="pJenis">
+            <option value="kunjungan">Kunjungan Rawat Jalan</option>
+            <option value="rawat_inap">Rawat Inap</option>
+            <option value="resep_tindakan">Resep &amp; Tindakan</option>
+          </select>
+          <input type="text" id="pNama" placeholder="Nama lengkap pasien..." required />
+          <select id="pPoli"><option value="Poli Umum">Poli Umum</option><option value="Poli Penyakit Dalam">Poli Penyakit Dalam</option><option value="Poli Anak">Poli Anak</option><option value="Poli Jantung">Poli Jantung</option><option value="Poli Mata">Poli Mata</option><option value="IGD &amp; Rawat Inap">IGD &amp; Rawat Inap</option></select>
+          <select id="pKelas">
+            <option value="reguler">Reguler</option>
+            <option value="vip">VIP</option>
+            <option value="vvip">VVIP</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+          <input type="text" id="pRm" placeholder="No. RM (mis. RM-2026-0099)" />
+          <select id="pStatus">
+            <option value="Menunggu">Menunggu</option>
+            <option value="Diperiksa">Diperiksa</option>
+            <option value="Dirawat">Dirawat</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+        <textarea id="pKeluhan" rows="3" placeholder="Keluhan / diagnosis awal / catatan medis..." required></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Simpan Data Pasien</button>
+          <button type="button" class="btn" onclick="exportPasienJson()">Download JSON</button>
+          <button type="button" class="btn" onclick="resetPasienLocal()">Reset Input Lokal</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 12px;">Daftar Data Pasien &amp; Layanan</h2>
+      <div id="pasienList" class="grid-3"></div>
+    </section>
+    </main>
+  
+    <script>
+      const DB_RECORDS = [{"id": 3, "no_rm": "RM-2026-0003", "entry_type": "resep_tindakan", "nama_pasien": "Dewi Kusuma", "kelas_layanan": "vvip", "poli_unit": "Poli Jantung", "keluhan_catatan": "EKG kontrol rutin & evaluasi obat", "status_layanan": "Terjadwal", "created_at": "2026-12-06 04:17:26", "source": "db"}, {"id": 2, "no_rm": "RM-2026-0002", "entry_type": "rawat_inap", "nama_pasien": "Budi Santoso", "kelas_layanan": "vip", "poli_unit": "Poli Penyakit Dalam", "keluhan_catatan": "Observasi tekanan darah & pemulihan", "status_layanan": "Dirawat", "created_at": "2026-12-06 04:17:26", "source": "db"}, {"id": 1, "no_rm": "RM-2026-0001", "entry_type": "kunjungan", "nama_pasien": "Siti Aminah", "kelas_layanan": "reguler", "poli_unit": "Poli Umum", "keluhan_catatan": "Demam ringan 2 hari & batuk", "status_layanan": "Selesai", "created_at": "2026-12-06 04:17:26", "source": "db"}];
+      const LOCAL_KEY = "simrs_pasien_local_v1";
+
+      function getLocalRecs() {
+        try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch (e) { return []; }
+      }
+      function setLocalRecs(rows) {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(rows));
+      }
+      function allRecs() {
+        return [...getLocalRecs(), ...DB_RECORDS];
+      }
+      function escJs(s) {
+        return String(s || "").replace(/[&<>"']/g, c => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+      function renderPasien() {
+        const rows = allRecs();
+        const wrap = document.getElementById("pasienList");
+        if (!rows.length) {
+          wrap.innerHTML = '<div class="card"><p style="margin:0;color:#64748b;">Belum ada data pasien pada tabel <code>pasien_records</code>.</p></div>';
+          return;
+        }
+        wrap.innerHTML = rows.map((r, idx) => {
+          const isLocal = r.source === "local";
+          return `
+            <div class="card">
+              <div>
+                <span class="badge">${escJs((r.entry_type || "kunjungan").replace("_", " ").toUpperCase())}</span>
+                <span class="badge badge-${escJs(r.kelas_layanan || "reguler")}" style="margin-left:4px;">${escJs((r.kelas_layanan || "reguler").toUpperCase())}</span>
+                <div style="font-size:.78rem;color:#64748b;margin-top:6px;">${escJs(r.no_rm || "-")} &bull; ${escJs(r.poli_unit || "Poli Umum")}</div>
+                <h3 style="margin:4px 0 6px;">${escJs(r.nama_pasien)}</h3>
+                <p style="margin:0 0 8px;color:#334155;font-size:.88rem;">${escJs(r.keluhan_catatan)}</p>
+                <span class="badge">${escJs(r.status_layanan || "Menunggu")}</span>
+              </div>
+              <div style="margin-top:12px;">
+                ${isLocal ? `<button type="button" class="btn" onclick="hapusLocal(${idx})">Hapus Lokal</button>` : '<small style="color:#64748b;">Dari database SQLite</small>'}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      function tambahPasien(e) {
+        e.preventDefault();
+        const rows = getLocalRecs();
+        const rawRm = document.getElementById("pRm").value.trim();
+        rows.unshift({
+          no_rm: rawRm || ("RM-LOCAL-" + String(rows.length + 1).padStart(3, "0")),
+          entry_type: document.getElementById("pJenis").value,
+          nama_pasien: document.getElementById("pNama").value.trim(),
+          poli_unit: document.getElementById("pPoli").value,
+          kelas_layanan: document.getElementById("pKelas").value,
+          status_layanan: document.getElementById("pStatus").value,
+          keluhan_catatan: document.getElementById("pKeluhan").value.trim(),
+          created_at: new Date().toISOString(),
+          source: "local"
+        });
+        setLocalRecs(rows);
+        e.target.reset();
+        renderPasien();
+      }
+      function hapusLocal(combinedIdx) {
+        const localRows = getLocalRecs();
+        if (combinedIdx < localRows.length) {
+          localRows.splice(combinedIdx, 1);
+          setLocalRecs(localRows);
+          renderPasien();
+        }
+      }
+      function resetPasienLocal() {
+        localStorage.removeItem(LOCAL_KEY);
+        renderPasien();
+      }
+      function exportPasienJson() {
+        const blob = new Blob([JSON.stringify(allRecs(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "simrs-pasien-records.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      renderPasien();
+    </script>
+    
+</body>
+</html>
